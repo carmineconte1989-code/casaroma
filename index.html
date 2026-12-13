@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CasaRoma — Affitti Verificati tra Privati (15 Municipi)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF8F5; color: #1F2937; }
+.hero-bg { background: linear-gradient(135deg, #7C2D12 0%, #991B1B 60%, #B45309 100%); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+<!-- SEO E ANTEPRIMA CONDIVISIONE WHATSAPP/SOCIAL -->
+<meta name="description" content="Affitta o pubblica stanze e posti letto a Roma tra privati senza costi di agenzia. Risparmia sulle tasse con il Canone Concordato al 10%.">
+<meta property="og:title" content="CasaRoma — Affitto Stanze a Roma senza Agenzia">
+<meta property="og:description" content="Stanze per studenti e lavoratori a Roma direttamente da privati. Zero commissioni e supporto gratuito per Canone Concordato al 10%.">
+<meta property="og:image" content="https://unsplash.com">
+<meta property="og:url" content="https://netlify.app">
+<meta property="og:type" content="website">
+
+</head>
+<body class="antialiased">
+
+<nav class="bg-white/95 backdrop-blur sticky top-0 z-40 border-b border-stone-200">
+<div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center">
+<a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-xl bg-red-800 flex items-center justify-center text-white shadow">
+<i class="fa-solid fa-archway text-lg"></i>
+</div>
+<div>
+<span class="text-xl font-extrabold text-stone-900">Casa<span class="text-red-800">Roma</span></span>
+<span class="block text-[10px] font-bold uppercase tracking-widest text-stone-400 -mt-1">Solo Privati</span>
+</div>
+</a>
+<div class="flex items-center gap-2 sm:gap-3">
+<button onclick="openModal('pricingModal')" class="flex items-center gap-1.5 text-xs font-bold text-stone-700 hover:text-red-800 px-3 py-2 rounded-xl hover:bg-stone-100 transition">
+<i class="fa-solid fa-tags text-red-800"></i>
+<span>Prezzi e Pacchetti</span>
+</button>
+<button onclick="openModal('legalModal')" class="hidden lg:flex items-center gap-1.5 text-xs font-bold text-stone-600 hover:text-red-800 px-3 py-2 rounded-xl hover:bg-stone-100 transition">
+<i class="fa-solid fa-scale-balanced text-stone-400"></i> Note Legali & Privacy
+</button>
+<button onclick="toggleFavView()" id="favNavBtn" class="flex items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-red-800 px-3 py-2 rounded-xl hover:bg-stone-100 transition">
+<i class="fa-regular fa-heart text-lg" id="favNavIcon"></i>
+<span class="hidden sm:inline">Preferiti</span>
+<span id="favCount" class="bg-red-800 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+</button>
+<button onclick="openModal('publishModal')" class="bg-stone-900 hover:bg-red-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm">
+<i class="fa-solid fa-plus mr-1"></i> Pubblica Gratis
+</button>
+</div>
+</div>
+</nav>
+
+<header class="hero-bg text-white pt-12 pb-16 px-4">
+<div class="max-w-5xl mx-auto text-center">
+<span class="inline-block bg-white/15 border border-white/20 px-3.5 py-1 rounded-full text-xs font-semibold text-amber-100 mb-4">
+100% Proprietari Privati • Tutti i 15 Municipi di Roma
+</span>
+<h1 class="text-3xl sm:text-5xl font-extrabold mb-4 leading-tight">
+La tua casa a Roma,<br><span class="text-amber-200">senza spese d'agenzia.</span>
+</h1>
+<p class="text-amber-100 text-base sm:text-lg max-w-2xl mx-auto mb-8">
+Stanze e appartamenti verificati per studenti e lavoratori fuori sede. Contatto diretto e contratti trasparenti.
+</p>
+
+<div class="bg-white p-3.5 rounded-2xl shadow-2xl text-left">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+<div class="md:col-span-5 bg-stone-50 rounded-xl px-3.5 py-2.5 border border-stone-200">
+<label class="block text-[11px] font-bold uppercase text-stone-400">Municipio di Roma</label>
+<select id="filterMunicipio" onchange="filterListings()" class="w-full bg-transparent text-sm font-bold text-stone-800 focus:outline-none">
+<option value="all">Tutti i 15 Municipi di Roma</option>
+<option value="Municipio I">Municipio I — Centro, Prati, Trastevere</option>
+<option value="Municipio II">Municipio II — Parioli, Trieste, S. Lorenzo, Bologna</option>
+<option value="Municipio III">Municipio III — Montesacro, Talenti, Conca d'Oro</option>
+<option value="Municipio IV">Municipio IV — Tiburtina, Pietralata, Casal Bruciato</option>
+<option value="Municipio V">Municipio V — Pigneto, Centocelle, Prenestino</option>
+<option value="Municipio VI">Municipio VI — Tor Vergata, Torre Angela, Borghesiana</option>
+<option value="Municipio VII">Municipio VII — San Giovanni, Appio Latino, Tuscolano</option>
+<option value="Municipio VIII">Municipio VIII — Garbatella, Ostiense, Marconi, EUR</option>
+<option value="Municipio IX">Municipio IX — EUR Sud, Laurentina, Spinaceto</option>
+<option value="Municipio X">Municipio X — Ostia Lido, Acilia, Infernetto</option>
+<option value="Municipio XI">Municipio XI — Portuense, Magliana, Villa Bonelli</option>
+<option value="Municipio XII">Municipio XII — Monteverde, Gianicolense, Bravetta</option>
+<option value="Municipio XIII">Municipio XIII — Aurelia, Boccea, Casalotti</option>
+<option value="Municipio XIV">Municipio XIV — Monte Mario, Balduina, Gemelli</option>
+<option value="Municipio XV">Municipio XV — Cassia, Flaminia, Ponte Milvio</option>
+</select>
+</div>
+<div class="md:col-span-3 bg-stone-50 rounded-xl px-3.5 py-2.5 border border-stone-200">
+<label class="block text-[11px] font-bold uppercase text-stone-400">Tipologia</label>
+<select id="filterType" onchange="filterListings()" class="w-full bg-transparent text-sm font-bold text-stone-800 focus:outline-none">
+<option value="all">Tutte le tipologie</option>
+<option value="Stanza Singola">Stanza Singola</option>
+<option value="Posto Letto">Posto Letto</option>
+<option value="Monolocale">Monolocale</option>
+<option value="Bilocale">Bilocale</option>
+</select>
+</div>
+<div class="md:col-span-2 bg-stone-50 rounded-xl px-3.5 py-2.5 border border-stone-200">
+<label class="block text-[11px] font-bold uppercase text-stone-400">Budget Max (€)</label>
+<input type="number" id="filterPrice" oninput="filterListings()" placeholder="Es. 650" class="w-full bg-transparent text-sm font-bold text-stone-800 focus:outline-none">
+</div>
+<div class="md:col-span-2 flex">
+<button onclick="filterListings()" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold rounded-xl py-3 px-4 transition shadow">
+<i class="fa-solid fa-magnifying-glass mr-1"></i> Cerca
+</button>
+</div>
+</div>
+</div>
+
+<div class="mt-5 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar pb-1">
+<span class="text-xs text-amber-200 font-semibold whitespace-nowrap">Zone richieste:</span>
+<button onclick="quickFilter('Municipio II')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Sapienza / S. Lorenzo (Mun. II)</button>
+<button onclick="quickFilter('Municipio VIII')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Roma Tre / Ostiense (Mun. VIII)</button>
+<button onclick="quickFilter('Municipio VI')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Tor Vergata (Mun. VI)</button>
+<button onclick="quickFilter('Municipio VII')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Metro A / S. Giovanni (Mun. VII)</button>
+<button onclick="quickFilter('Municipio II')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">LUISS / Parioli (Mun. II)</button>
+<button onclick="quickFilter('Municipio XIV')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Cattolica / Gemelli (Mun. XIV)</button>
+<button onclick="quickFilter('Municipio IV')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Metro B / Tiburtina (Mun. IV)</button>
+<button onclick="quickFilter('Municipio V')" class="whitespace-nowrap bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20">Metro C / Pigneto (Mun. V)</button>
+
+</div>
+</div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-10">
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+<div>
+<h2 id="viewTitle" class="text-2xl font-extrabold text-stone-900">Annunci disponibili a Roma</h2>
+<p class="text-sm text-stone-500"><span id="count" class="font-bold text-red-800">0</span> soluzioni trovate</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<label class="flex items-center gap-2 bg-white border border-stone-200 px-3.5 py-2 rounded-xl text-xs font-bold text-stone-700 cursor-pointer">
+<input type="checkbox" id="filterBills" onchange="filterListings()" class="accent-red-800 rounded">
+Solo spese incluse
+</label>
+<select id="sortOrder" onchange="filterListings()" class="bg-white border border-stone-200 px-3.5 py-2 rounded-xl text-xs font-bold text-stone-700 focus:outline-none">
+<option value="recent">Più recenti</option>
+<option value="priceAsc">Prezzo: dal più basso</option>
+<option value="priceDesc">Prezzo: dal più alto</option>
+</select>
+</div>
+</div>
+
+<div id="loadingBox" class="text-center py-12 hidden">
+<i class="fa-solid fa-circle-notch fa-spin text-3xl text-red-800 mb-2"></i>
+<p class="text-sm font-semibold text-stone-500">Caricamento annunci da Roma...</p>
+</div>
+
+<div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+<!-- Sezione Tutela Legale e Trasparenza (Visibile e Chiarissima) -->
+<section id="tutela-legale" class="mt-16 bg-white rounded-3xl border border-stone-200 p-6 sm:p-10 shadow-sm">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-stone-100">
+<div>
+<span class="inline-flex items-center gap-1.5 bg-stone-100 text-stone-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
+<i class="fa-solid fa-shield-halved text-red-800"></i> Trasparenza e Tutela Legale
+</span>
+<h3 class="text-xl sm:text-2xl font-extrabold text-stone-900">Come funziona il portale e limitazione di responsabilità</h3>
+</div>
+<button onclick="openModal('legalModal')" class="bg-stone-900 hover:bg-red-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
+Leggi Termini Completi & Privacy GDPR
+</button>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6 text-sm">
+<div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70">
+<div class="w-9 h-9 rounded-xl bg-red-100 text-red-800 flex items-center justify-center font-bold mb-3">
+<i class="fa-solid fa-building-shield"></i>
+</div>
+<h4 class="font-extrabold text-stone-900 mb-1.5">Nessuna Mediazione Immobiliare</h4>
+<p class="text-xs text-stone-600 leading-relaxed">
+CasaRoma opera esclusivamente come bacheca telematica (Codice ATECO 63.12.00) e <strong>non svolge attività di intermediazione immobiliare</strong> ai sensi della Legge n. 39/1989. Non percepiamo provvigioni, non conduciamo trattative e non redigiamo contratti.
+</p>
+</div>
+
+<div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70">
+<div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold mb-3">
+<i class="fa-solid fa-file-signature"></i>
+</div>
+<h4 class="font-extrabold text-stone-900 mb-1.5">Responsabilità degli Inserzionisti</h4>
+<p class="text-xs text-stone-600 leading-relaxed">
+I testi, i prezzi, le foto e la veridicità dei dati contenuti negli annunci sono sotto l'esclusiva responsabilità civile e penale dell'utente inserzionista. Il titolare del portale non è parte del rapporto contrattuale tra locatore e conduttore.
+</p>
+</div>
+
+<div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70">
+<div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold mb-3">
+<i class="fa-solid fa-triangle-exclamation"></i>
+</div>
+<h4 class="font-extrabold text-stone-900 mb-1.5">Sicurezza Anti-Truffa</h4>
+<p class="text-xs text-stone-600 leading-relaxed">
+<strong>Non inviare mai caparre, bonifici o documenti d'identità prima di aver visitato fisicamente l'immobile</strong> e verificato il titolo di proprietà. Segnala subito qualsiasi annuncio sospetto tramite la nostra email di supporto.
+</p>
+</div>
+</div>
+</section>
+</main>
+<!-- SEZIONE ALERT INQUILINI, GUIDA CANONE CONCORDATO E PARTNER -->
+<section class="max-w-5xl mx-auto px-4 mt-10 mb-6 space-y-4">
+  
+  <!-- RIGA 1: ALERT STANZA + GUIDA PRATICA -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    
+    <!-- Box Giallo: Alert Inquilini -->
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col justify-between">
+      <div>
+        <span class="text-[10px] uppercase tracking-wider bg-amber-800 text-white px-2 py-0.5 rounded-full font-bold">Per Studenti & Lavoratori</span>
+        <h4 class="text-base font-bold text-stone-900 mt-1.5">Non hai ancora trovato la stanza giusta?</h4>
+        <p class="text-xs text-stone-600 mt-1 mb-3">Lascia la tua preferenza: ti avvisiamo appena un proprietario pubblica una nuova stanza nel tuo Municipio prima che venga prenotata.</p>
+      </div>
+      <form id="form-alert-inquilini" class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="al-nome" placeholder="Il tuo nome" required class="bg-white border border-amber-200 rounded-xl p-2 text-xs">
+          <input type="text" id="al-contatto" placeholder="WhatsApp o Email" required class="bg-white border border-amber-200 rounded-xl p-2 text-xs">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="al-municipio" required class="bg-white border border-amber-200 rounded-xl p-2 text-xs">
+            <option value="">Zona / Municipio...</option>
+            <option>Municipio II (Sapienza / LUISS)</option>
+            <option>Municipio VIII (Roma Tre / EUR)</option>
+            <option>Municipio VI (Tor Vergata)</option>
+            <option>Municipio XIV (Cattolica / Gemelli)</option>
+            <option>Municipio I (Centro / Prati)</option>
+            <option>Municipio VII (S. Giovanni / Metro A)</option>
+            <option>Municipio IV / V (Tiburtina / Pigneto)</option>
+            <option>Qualsiasi zona ben collegata</option>
+          </select>
+          <input type="number" id="al-budget" placeholder="Budget max (€/mese)" class="bg-white border border-amber-200 rounded-xl p-2 text-xs">
+        </div>
+        <button type="submit" id="al-btn" class="w-full bg-amber-800 hover:bg-amber-900 text-white font-bold py-2 rounded-xl text-xs transition cursor-pointer">Attiva Avviso Nuove Stanze</button>
+      </form>
+    </div>
+
+    <!-- Box Verde: Guida Rapida Canone Concordato -->
+    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col justify-between">
+      <div>
+        <span class="text-[10px] uppercase tracking-wider bg-emerald-800 text-white px-2 py-0.5 rounded-full font-bold">Guida Pratica Roma</span>
+        <h4 class="text-base font-bold text-emerald-950 mt-1.5">Come funziona il Canone Concordato a Roma</h4>
+        <ul class="text-xs text-emerald-900 space-y-1.5 mt-2 list-disc pl-4">
+          <li><strong>Per il Proprietario:</strong> Cedolare secca ridotta al <strong>10%</strong> (invece del 21%) e <strong>sconto IMU del 25%</strong> anche affittando singole stanze.</li>
+          <li><strong>Per l'Inquilino:</strong> Prezzo trasparente calcolato sugli Accordi Territoriali e <strong>detrazione fiscale IRPEF</strong> fino a 991 €/anno nella dichiarazione dei redditi.</li>
+          <li><strong>Contratti validi:</strong> Studenti Universitari (6-36 mesi) o Transitorio Lavoratori (1-18 mesi).</li>
+          <li><strong>Documenti necessari:</strong> Visura catastale, superficie in mq e asseverazione tramite CAF o Geometra.</li>
+        </ul>
+      </div>
+      <button type="button" onclick="openModal('publishModal'); setTimeout(() => document.getElementById('pub-canone-concordato')?.scrollIntoView({behavior:'smooth', block:'center'}), 150);" class="mt-3 w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2 rounded-xl text-xs transition cursor-pointer">
+        Pubblica Stanza e Richiedi Calcolo Gratuito
+      </button>
+    </div>
+
+  </div>
+
+  <!-- RIGA 2: BANNER SCURO PARTNER GEOMETRI E CAF -->
+  <div class="bg-stone-900 text-stone-100 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div>
+      <span class="text-[10px] uppercase tracking-wider bg-emerald-700 text-white px-2 py-0.5 rounded-full font-bold">Area Professionisti Roma</span>
+      <h4 class="text-base font-bold mt-1">Sei un Geometra o un CAF a Roma?</h4>
+      <p class="text-xs text-stone-300 mt-0.5">Collabora con CasaRoma e ricevi richieste dai proprietari del tuo Municipio per asseverazioni e Canone Concordato.</p>
+    </div>
+    <button type="button" onclick="document.getElementById('modal-partner').style.display='flex'" class="shrink-0 bg-white text-stone-900 hover:bg-stone-100 font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer">
+      Diventa Partner CAF/Geometra
+    </button>
+  </div>
+
+</section>
+
+<!-- MODALE ISCRIZIONE PARTNER -->
+<div id="modal-partner" style="display:none;" class="fixed inset-0 bg-black/60 z-50 items-center justify-center p-4 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 relative shadow-xl">
+    <button type="button" onclick="document.getElementById('modal-partner').style.display='none'" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700 text-xl font-bold">&times;</button>
+    <h3 class="text-lg font-bold text-stone-900">Collabora con CasaRoma</h3>
+    <p class="text-xs text-stone-600 mt-1 mb-4">Lascia i riferimenti del tuo Studio Tecnico o CAF per ricevere contatti di proprietari nella tua zona.</p>
+    <form id="form-partner-roma" class="space-y-3">
+      <input type="text" id="pt-nome" placeholder="Nome Studio Tecnico / CAF" required class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+      <select id="pt-qualifica" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+        <option value="Geometra / Architetto / Tecnico">Geometra / Tecnico Abilitato</option>
+        <option value="CAF / Patronato">CAF / Patronato</option>
+        <option value="Associazione Proprietà / Sindacato">Associazione Firmataria Accordi Roma</option>
+      </select>
+      <input type="text" id="pt-municipio" placeholder="Municipi o Quartieri coperti (es. Mun. II, III)" required class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+      <input type="text" id="pt-contatto" placeholder="Telefono e Email di riferimento" required class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+      <button type="submit" id="pt-btn" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">Invia Candidatura Partner</button>
+    </form>
+  </div>
+</div>
+
+<script>
+document.getElementById('form-alert-inquilini')?.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('al-btn');
+  btn.disabled = true;
+  btn.innerText = "Salvataggio...";
+
+  const datiAlert = {
+    nome: document.getElementById('al-nome').value,
+    contatto: document.getElementById('al-contatto').value,
+    municipio_preferito: document.getElementById('al-municipio').value,
+    budget_max: parseInt(document.getElementById('al-budget').value) || null
+  };
+
+  try {
+    await db.from('alert_inquilini').insert([datiAlert]);
+    const mailAlert = new FormData();
+    mailAlert.append("access_key", WEB3FORMS_KEY);
+    mailAlert.append("subject", "Nuovo Inquilino in cerca su CasaRoma: " + datiAlert.municipio_preferito);
+    mailAlert.append("nome", datiAlert.nome);
+    mailAlert.append("contatto", datiAlert.contatto);
+    mailAlert.append("zona", datiAlert.municipio_preferito);
+    mailAlert.append("budget", (datiAlert.budget_max || "Non indicato") + " €");
+    fetch("https://web3forms.com", { method: "POST", body: mailAlert });
+
+    alert("Avviso attivato! Ti contatteremo appena si libera una stanza nella tua zona.");
+    e.target.reset();
+  } catch (err) {
+    alert("Errore durante il salvataggio, riprova.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Attiva Avviso Nuove Stanze";
+  }
+});
+
+document.getElementById('form-partner-roma')?.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('pt-btn');
+  btn.disabled = true;
+  btn.innerText = "Invio in corso...";
+
+  const datiPartner = {
+    nome_studio: document.getElementById('pt-nome').value,
+    qualifica: document.getElementById('pt-qualifica').value,
+    municipio_coperto: document.getElementById('pt-municipio').value,
+    telefono_email: document.getElementById('pt-contatto').value
+  };
+
+  try {
+    await db.from('partner_caf_geometri').insert([datiPartner]);
+    const mailPartner = new FormData();
+    mailPartner.append("access_key", WEB3FORMS_KEY);
+    mailPartner.append("subject", "Nuova candidatura Partner CAF/Geometra: " + datiPartner.nome_studio);
+    mailPartner.append("studio", datiPartner.nome_studio);
+    mailPartner.append("qualifica", datiPartner.qualifica);
+    mailPartner.append("zona", datiPartner.municipio_coperto);
+    mailPartner.append("contatto", datiPartner.telefono_email);
+    fetch("https://web3forms.com", { method: "POST", body: mailPartner });
+
+    alert("Candidatura ricevuta! Ti contatteremo presto per attivare la collaborazione.");
+    e.target.reset();
+    document.getElementById('modal-partner').style.display = 'none';
+  } catch (err) {
+    alert("Errore durante l'invio, riprova.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Invia Candidatura Partner";
+  }
+});
+</script>
+
+<footer class="bg-stone-900 text-stone-400 py-10 px-4 mt-12">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-stone-800">
+<div>
+<div class="flex items-center gap-2 text-white font-extrabold text-lg mb-1">
+<i class="fa-solid fa-archway text-red-500"></i> CasaRoma
+</div>
+<p class="text-xs text-stone-400">Portale web di annunci tra privati su Roma • Nessuna attività di agenzia immobiliare</p>
+</div>
+<div class="flex flex-wrap gap-4 text-xs font-semibold">
+<button onclick="openModal('pricingModal')" class="text-stone-300 hover:text-white underline">Prezzi e Pacchetti</button>
+<button type="button" onclick="document.querySelector('[onclick*=\'Pubblica\'], #btn-pubblica, .btn-pubblica')?.click(); setTimeout(() => document.getElementById('pub-canone-concordato')?.scrollIntoView({behavior:'smooth', block:'center'}), 200);" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg font-semibold text-xs transition cursor-pointer">
+  Cedolare 10% (CAF/Geometri)
+</button>
+
+
+<button onclick="openModal('legalModal')" class="text-stone-300 hover:text-white underline">Termini e Condizioni</button>
+<button onclick="openModal('legalModal')" class="text-stone-300 hover:text-white underline">Informativa Privacy (GDPR)</button>
+<button onclick="openModal('legalModal')" class="text-stone-300 hover:text-white underline">Disclaimer Legale</button>
+</div>
+</div>
+<div class="pt-6 text-[11px] text-stone-500 leading-relaxed flex flex-col sm:flex-row justify-between gap-4">
+<p>© 2026 CasaRoma — Tutti i diritti riservati. Servizio di hosting e pubblicazione annunci online.</p>
+<p class="text-stone-400">Titolare / Gestore del Portale: <span class="text-stone-300">[Inserisci qui Nome Cognome o P.IVA Regime Forfettario]</span></p>
+</div>
+</div>
+</footer>
+
+<!-- Modale Prezzi e Pacchetti -->
+<div id="pricingModal" onclick="if(event.target === this) closeModal('pricingModal')" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl max-w-5xl w-full p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+<button onclick="closeModal('pricingModal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition">
+<i class="fa-solid fa-xmark text-lg"></i>
+</button>
+
+<div class="text-center max-w-2xl mx-auto mb-8 pt-2">
+<span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full mb-2">
+<i class="fa-solid fa-tags text-red-800"></i> Piani per Proprietari Privati
+</span>
+<h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mb-2">Prezzi e Pacchetti</h3>
+<p class="text-xs sm:text-sm text-stone-500">
+Pubblica gratuitamente il tuo immobile oppure scegli un pacchetto di visibilità per trovare l'inquilino ideale ancora più velocemente. <strong>Zero commissioni sull'affitto.</strong>
+</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Piano Base -->
+<div class="bg-stone-50 rounded-3xl border border-stone-200 p-6 flex flex-col">
+<div class="mb-4">
+<span class="text-xs font-bold uppercase tracking-wider text-stone-400">Standard</span>
+<h4 class="text-xl font-extrabold text-stone-900 mt-0.5">Base Privati</h4>
+</div>
+<div class="mb-4">
+<span class="text-3xl font-extrabold text-stone-900">€0</span>
+<span class="text-xs font-semibold text-stone-500">/ per sempre</span>
+</div>
+<p class="text-xs text-stone-600 mb-6 leading-relaxed">
+Tutto l'essenziale per affittare la tua stanza o il tuo appartamento senza costi di agenzia.
+</p>
+<ul class="space-y-3 text-xs text-stone-700 mb-8 flex-1">
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Pubblicazione <strong>1 annuncio attivo</strong></span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Contatto diretto con studenti e lavoratori</span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Verifica manuale anti-agenzia</span>
+</li>
+<li class="flex items-start gap-2 text-stone-400">
+<i class="fa-solid fa-xmark mt-0.5"></i>
+<span>Posizionamento in cima ai risultati</span>
+</li>
+</ul>
+<button onclick="selectPackage('Base Privati (Gratuito)')" class="w-full bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 font-bold py-3 rounded-xl text-xs transition">
+Pubblica Gratis
+</button>
+</div>
+
+<!-- Piano Top -->
+<div class="bg-white rounded-3xl border-2 border-red-800 p-6 flex flex-col relative shadow-xl">
+<div class="absolute -top-3.5 right-6 bg-red-800 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+Più Scelto
+</div>
+<div class="mb-4">
+<span class="text-xs font-bold uppercase tracking-wider text-red-800">Visibilità Extra</span>
+<h4 class="text-xl font-extrabold text-stone-900 mt-0.5">Annuncio Top</h4>
+</div>
+<div class="mb-4">
+<span class="text-3xl font-extrabold text-stone-900">€19</span>
+<span class="text-xs font-semibold text-stone-500">/ 30 giorni</span>
+</div>
+<p class="text-xs text-stone-600 mb-6 leading-relaxed">
+Ideale per chi vuole affittare in pochi giorni ricevendo fino a 4 volte più richieste selezionate.
+</p>
+<ul class="space-y-3 text-xs text-stone-700 mb-8 flex-1">
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-red-800 mt-0.5"></i>
+<span>Tutto ciò che è nel piano <strong>Base Privati</strong></span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-red-800 mt-0.5"></i>
+<span><strong>In cima alle ricerche</strong> del tuo Municipio</span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-red-800 mt-0.5"></i>
+<span>Badge speciale <strong>"In Evidenza"</strong></span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-red-800 mt-0.5"></i>
+<span>Pubblicazione prioritaria entro 2 ore</span>
+</li>
+</ul>
+<button onclick="selectPackage('Annuncio Top (€19)')" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-3 rounded-xl text-xs transition shadow">
+Scegli Annuncio Top
+</button>
+</div>
+
+<!-- Piano Multi -->
+<div class="bg-stone-50 rounded-3xl border border-stone-200 p-6 flex flex-col">
+<div class="mb-4">
+<span class="text-xs font-bold uppercase tracking-wider text-amber-800">Multi-Stanza</span>
+<h4 class="text-xl font-extrabold text-stone-900 mt-0.5">Pacchetto Casa Intera</h4>
+</div>
+<div class="mb-4">
+<span class="text-3xl font-extrabold text-stone-900">€39</span>
+<span class="text-xs font-semibold text-stone-500">/ 60 giorni</span>
+</div>
+<p class="text-xs text-stone-600 mb-6 leading-relaxed">
+Perfetto per proprietari con più stanze singole o più appartamenti da locare a Roma.
+</p>
+<ul class="space-y-3 text-xs text-stone-700 mb-8 flex-1">
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Fino a <strong>4 annunci contemporanei</strong></span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Visibilità prioritaria per <strong>60 giorni</strong></span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Badge <strong>"Proprietario Verificato"</strong></span>
+</li>
+<li class="flex items-start gap-2">
+<i class="fa-solid fa-check text-emerald-600 mt-0.5"></i>
+<span>Supporto dedicato via WhatsApp/Email</span>
+</li>
+</ul>
+<button onclick="selectPackage('Pacchetto Casa Intera (€39)')" class="w-full bg-stone-900 hover:bg-red-800 text-white font-bold py-3 rounded-xl text-xs transition">
+Attiva Pacchetto
+</button>
+</div>
+</div>
+
+<div class="mt-6 pt-4 border-t border-stone-100 text-center text-[11px] text-stone-500">
+<i class="fa-solid fa-shield-check text-emerald-700 mr-1"></i> Nessun rinnovo automatico nascosto • Servizio di visibilità web (no provvigioni di intermediazione).
+</div>
+</div>
+</div>
+
+<!-- Modale Dettaglio -->
+<div id="detailModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative max-h-[90vh] flex flex-col">
+<button onclick="closeModal('detailModal')" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 text-stone-800 flex items-center justify-center shadow hover:bg-white">
+<i class="fa-solid fa-xmark"></i>
+</button>
+<div class="overflow-y-auto">
+<img id="detailImg" src="" alt="Casa" class="w-full h-64 object-cover">
+<div class="p-6">
+<div class="flex flex-wrap gap-2 mb-2">
+<span id="detailMunicipio" class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg"></span>
+<span id="detailType" class="bg-red-50 text-red-800 text-xs font-bold px-2.5 py-1 rounded-lg"></span>
+<span id="detailContract" class="bg-stone-100 text-stone-700 text-xs font-semibold px-2.5 py-1 rounded-lg"></span>
+</div>
+<h3 id="detailTitle" class="text-2xl font-extrabold text-stone-900 mb-1"></h3>
+<p id="detailNeighborhood" class="text-sm text-stone-500 font-medium mb-4"></p>
+<p id="detailDesc" class="text-sm text-stone-600 leading-relaxed mb-5"></p>
+<div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 mb-5 text-[11px] text-amber-950">
+<i class="fa-solid fa-circle-info text-amber-700 mr-1"></i> <strong>Nota di sicurezza:</strong> Visiona sempre l'immobile di persona prima di versare qualsiasi somma di denaro. CasaRoma non funge da intermediario.
+</div>
+<div class="flex items-center justify-between pt-4 border-t border-stone-100">
+<div>
+<span class="block text-xs text-stone-400">Canone mensile</span>
+<span id="detailPrice" class="text-2xl font-extrabold text-red-800"></span><span class="text-xs text-stone-500">/mese</span>
+</div>
+<button id="detailContactBtn" class="bg-red-800 hover:bg-red-900 text-white font-bold px-6 py-3 rounded-xl transition shadow">
+Contatta Proprietario
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Modale Contatto con Consenso Legale -->
+<div id="contactModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl max-w-md w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+<button onclick="closeModal('contactModal')" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700">
+<i class="fa-solid fa-xmark text-xl"></i>
+</button>
+<h3 class="text-xl font-extrabold text-stone-900 mb-1">Scrivi al Proprietario</h3>
+<p id="modalPropertyTitle" class="text-xs font-bold text-red-800 mb-4"></p>
+<form onsubmit="submitContactForm(event)" class="space-y-3.5">
+<input type="hidden" name="access_key" value="f11e8a66-7ce2-4764-a466-a545f6f0caac">
+<input type="hidden" name="subject" value="Nuova richiesta inquilino da CasaRoma">
+<input type="hidden" name="immobile" id="hiddenPropertyInput">
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Il tuo Nome</label>
+<input type="text" name="nome" required placeholder="Mario Rossi" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Email o Telefono</label>
+<input type="text" name="contatto" required placeholder="mario@email.it / 333..." class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Presentazione</label>
+<textarea name="messaggio" required rows="3" placeholder="Ciao, sono uno studente / lavoratore..." class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm"></textarea>
+</div>
+<label class="flex items-start gap-2 text-[11px] text-stone-600 leading-snug pt-1 cursor-pointer">
+<input type="checkbox" required class="accent-red-800 mt-0.5 shrink-0">
+<span>Dichiaro di aver letto l'<a href="#" onclick="openModal('legalModal'); return false;" class="underline font-bold text-stone-800">Informativa Privacy</a> e acconsento al trattamento dei miei dati per l'inoltro della richiesta al proprietario dell'immobile.</span>
+</label>
+<button type="submit" id="contactSubmitBtn" class="w-full bg-red-800 hover:bg-red-900 text-white font-bold py-3 rounded-xl transition">Invia Messaggio</button>
+</form>
+</div>
+</div>
+
+<!-- Modale Pubblica Annuncio con Manleva Legale Obbligatoria -->
+<div id="publishModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl max-w-lg w-full p-6 relative shadow-2xl max-h-[90vh] overflow-y-auto">
+<button onclick="closeModal('publishModal')" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700">
+<i class="fa-solid fa-xmark text-xl"></i>
+</button>
+<h3 class="text-xl font-extrabold text-stone-900 mb-1">Pubblica il tuo immobile</h3>
+<p class="text-xs text-stone-500 mb-4">Inserimento riservato esclusivamente a proprietari privati.</p>
+<form onsubmit="handleSupabasePublish(event)" class="space-y-3">
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Titolo Annuncio</label>
+<input type="text" id="newTitle" required placeholder="Es. Stanza singola con balcone" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Municipio</label>
+<select id="newMunicipio" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+<option value="Municipio I">Municipio I</option>
+<option value="Municipio II">Municipio II</option>
+<option value="Municipio III">Municipio III</option>
+<option value="Municipio IV">Municipio IV</option>
+<option value="Municipio V">Municipio V</option>
+<option value="Municipio VI">Municipio VI</option>
+<option value="Municipio VII">Municipio VII</option>
+<option value="Municipio VIII">Municipio VIII</option>
+<option value="Municipio IX">Municipio IX</option>
+<option value="Municipio X">Municipio X</option>
+<option value="Municipio XI">Municipio XI</option>
+<option value="Municipio XII">Municipio XII</option>
+<option value="Municipio XIII">Municipio XIII</option>
+<option value="Municipio XIV">Municipio XIV</option>
+<option value="Municipio XV">Municipio XV</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Tipologia</label>
+<select id="newType" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+<option value="Stanza Singola">Stanza Singola</option>
+<option value="Posto Letto">Posto Letto</option>
+<option value="Monolocale">Monolocale</option>
+<option value="Bilocale">Bilocale</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Quartiere / Via</label>
+<input type="text" id="newNeighborhood" required placeholder="Es. San Lorenzo / Metro B" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Prezzo (€/mese)</label>
+<input type="number" id="newPrice" required placeholder="550" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Foto dell'immobile (dal telefono o PC)</label>
+<input type="file" id="newPhoto" accept="image/*" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2 text-xs">
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Tuo Telefono o Email (privato per verifica)</label>
+<input type="text" id="newContactOwner" required placeholder="Per ricevere le richieste degli inquilini" class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm">
+</div>
+<div>
+<label class="block text-xs font-bold text-stone-700 mb-1">Descrizione</label>
+<textarea id="newDesc" rows="2" placeholder="Dettagli su stanza, contratto, spese..." class="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-sm"></textarea>
+</div>
+<!-- CALCOLATORE RISPARMIO 10% VS 21% -->
+<div class="bg-white/90 border border-emerald-200 rounded-lg p-3 mb-2.5">
+  <div class="flex justify-between items-center text-xs mb-1">
+    <span class="font-semibold text-stone-700">Simula il tuo affitto mensile:</span>
+    <span id="calc-affitto-val" class="font-bold text-emerald-800 text-sm">550 €/mese</span>
+  </div>
+  <input type="range" id="calc-affitto-slider" min="250" max="1500" step="25" value="550" 
+    oninput="
+      const m = parseInt(this.value);
+      const annuo = m * 12;
+      const risparmio = Math.round(annuo * 0.11);
+      document.getElementById('calc-affitto-val').textContent = m + ' €/mese';
+      document.getElementById('calc-risparmio-annuo').textContent = '+' + risparmio + ' €/anno';
+    " 
+    class="w-full accent-emerald-700 cursor-pointer my-1">
+  <div class="flex justify-between items-center text-[11px] text-stone-600 mt-1 pt-1 border-t border-stone-100">
+    <span>Risparmio netto sulle tasse (10% invece di 21%):</span>
+    <strong id="calc-risparmio-annuo" class="text-emerald-700 text-xs">+726 €/anno</strong>
+  </div>
+</div>
+
+<label class="flex items-center gap-2 text-xs font-semibold text-stone-700">
+<input type="checkbox" id="newBills" class="accent-red-800"> Spese condominiali e utenze incluse nel canone
+</label>
+<!-- OPZIONE CANONE CONCORDATO 10% -->
+<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 my-3">
+  <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+    <span class="bg-emerald-800 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Risparmio Tasse Roma</span>
+    <strong class="text-emerald-950 text-xs">Paga il 10% di cedolare secca invece del 21%</strong>
+  </div>
+  
+  <p class="text-xs text-emerald-900 leading-relaxed mb-2.5">
+    A Roma, anche affittando <strong>singole stanze</strong> a studenti o lavoratori con <strong>Canone Concordato</strong>, puoi ridurre le tasse dal 21% al <strong>10%</strong> e ottenere lo <strong>sconto IMU del 25%</strong>. Per accedere serve l'asseverazione.
+  </p>
+
+  <label class="flex items-start gap-2 cursor-pointer text-xs font-semibold text-stone-800 bg-white p-2.5 rounded-lg border border-emerald-200">
+    <input type="checkbox" id="pub-canone-concordato" class="mt-0.5 accent-emerald-700">
+    <span>Sì, voglio una <strong>spiegazione gratuita</strong> e essere ricontattato da un <strong>Geometra o CAF convenzionato su Roma</strong> per l'asseverazione.</span>
+  </label>
+</div>
+
+
+
+<!-- Clausole di Manleva Legale per l'inserzionista -->
+<div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
+<label class="flex items-start gap-2 text-[11px] text-stone-700 leading-snug cursor-pointer">
+<input type="checkbox" required class="accent-red-800 mt-0.5 shrink-0">
+<span><strong>Dichiarazione di titolarità e non agenzia:</strong> Dichiaro sotto la mia responsabilità di essere il legittimo proprietario (o soggetto autorizzato) dell'immobile, di non operare come agenzia immobiliare e che le foto caricate sono autentiche e libere da diritti di terzi.</span>
+</label>
+<label class="flex items-start gap-2 text-[11px] text-stone-700 leading-snug cursor-pointer">
+<input type="checkbox" required class="accent-red-800 mt-0.5 shrink-0">
+<span>Accetto i <a href="#" onclick="openModal('legalModal'); return false;" class="underline font-bold text-red-800">Termini di Servizio e la Manleva di Responsabilità</a> del portale CasaRoma e acconsento al trattamento dei dati ai sensi del GDPR (Reg. UE 2016/679).</span>
+</label>
+</div>
+
+<button type="submit" id="publishSubmitBtn" class="w-full bg-stone-900 hover:bg-red-800 text-white font-bold py-3 rounded-xl transition">Invia Annuncio</button>
+</form>
+</div>
+</div>
+
+<!-- Modale Documentazione Legale Completa (Termini, Disclaimer, GDPR) -->
+<div id="legalModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 relative shadow-2xl max-h-[88vh] flex flex-col">
+<div class="flex justify-between items-center pb-4 border-b border-stone-200">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-red-800 text-white flex items-center justify-center">
+<i class="fa-solid fa-scale-balanced"></i>
+</div>
+<div>
+<h3 class="text-lg font-extrabold text-stone-900">Termini di Servizio, Tutela Legale e Privacy</h3>
+<p class="text-[11px] text-stone-500">Condizioni generali di utilizzo del portale CasaRoma</p>
+</div>
+</div>
+<button onclick="closeModal('legalModal')" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+
+<div class="overflow-y-auto py-5 space-y-5 text-xs text-stone-600 leading-relaxed pr-2">
+<div>
+<h4 class="font-extrabold text-stone-900 text-sm mb-1">1. Natura del Servizio ed Esclusione di Mediazione Immobiliare</h4>
+<p>
+Il sito <strong>CasaRoma</strong> è una piattaforma digitale di annunci e vetrina telematica (attività rientrante nei servizi di portali web, Codice ATECO 63.12.00) dedicata esclusivamente agli immobili situati nel territorio di Roma Capitale. <strong>Il Gestore del portale non svolge attività di mediazione o intermediazione immobiliare</strong> ai sensi della Legge 3 febbraio 1989, n. 39 e dell'art. 1754 del Codice Civile. Il Gestore non partecipa in alcun modo alle trattative tra le parti, non verifica giuridicamente gli atti di proprietà, non redige contratti di locazione né incassa provvigioni o caparre sulla conclusione degli affari.
+</p>
+</div>
+
+<div>
+<h4 class="font-extrabold text-stone-900 text-sm mb-1">2. Responsabilità e Manleva da parte degli Utenti Inserzionisti</h4>
+<p>
+L'utente che pubblica un annuncio garantisce sotto la propria esclusiva responsabilità civile e penale: (a) di essere legittimo proprietario dell'immobile o titolare di valido diritto alla sublocazione; (b) di non agire per conto di agenzie immobiliari o intermediari professionali; (c) che le informazioni, i prezzi, la classe energetica (APE) e le fotografie pubblicate sono veritiere, aggiornate e conformi alla legge; (d) di detenere tutti i diritti d'autore sulle immagini caricate. L'inserzionista si impegna a <strong>manlevare e tenere indenne</strong> il Gestore del portale da qualsiasi pretesa, richiesta di risarcimento danni, sanzione amministrativa o azione legale promossa da terzi o autorità in relazione ai contenuti pubblicati.
+</p>
+</div>
+
+<div>
+<h4 class="font-extrabold text-stone-900 text-sm mb-1">3. Limitazione di Responsabilità e Controllo Preventivo</h4>
+<p>
+Ai sensi del D.Lgs. 70/2003 (attuazione della Direttiva sul commercio elettronico), il Gestore agisce quale fornitore di servizi di hosting e non assume alcun obbligo generale di sorveglianza preventiva né garanzia sull'esito delle locazioni o sull'affidabilità delle parti. Pur effettuando una verifica formale prima della pubblicazione, il Gestore si riserva il diritto insindacabile di sospendere o rimuovere in qualsiasi momento annunci ritenuti sospetti, incompleti, duplicati o riconducibili ad agenzie immobiliari.
+</p>
+</div>
+
+<div>
+<h4 class="font-extrabold text-stone-900 text-sm mb-1">4. Avvertenze Anti-Frode per chi cerca casa</h4>
+<p>
+Si raccomanda agli utenti interessati agli immobili di <strong>non effettuare mai pagamenti anticipati, bonifici, ricariche o invii di documenti personali</strong> prima di aver effettuato una visita fisica all'interno dell'appartamento e aver verificato l'identità del locatore e la regolarità del titolo di proprietà.
+</p>
+</div>
+
+<div>
+<h4 class="font-extrabold text-stone-900 text-sm mb-1">5. Informativa sul Trattamento dei Dati Personali (GDPR - Reg. UE 2016/679)</h4>
+<p>
+I dati personali conferiti volontariamente tramite i moduli di contatto e pubblicazione (nome, email, numero di telefono) sono trattati esclusivamente per l'erogazione del servizio di pubblicazione degli annunci e per mettere in contatto diretto l'utente interessato con l'inserzionista. I dati sono conservati su infrastrutture cloud conformi al GDPR (server europei). L'utente può richiedere in qualsiasi momento la modifica o la cancellazione definitiva dei propri dati scrivendo all'indirizzo email del Gestore. Il sito utilizza esclusivamente cookie tecnici necessari al funzionamento dell'interfaccia e non effettua profilazione pubblicitaria di terze parti.
+</p>
+</div>
+</div>
+
+<div class="pt-4 border-t border-stone-200 flex justify-end">
+<button onclick="closeModal('legalModal')" class="bg-stone-900 hover:bg-red-800 text-white text-xs font-bold px-6 py-2.5 rounded-xl transition">
+Ho letto e compreso
+</button>
+</div>
+</div>
+</div>
+
+<div id="toast" class="fixed bottom-5 right-5 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold translate-y-24 opacity-0 transition-all duration-300 z-50">
+<span id="toastMsg">Fatto!</span>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://vlbwfthhflmapflpzcwn.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_wzP3Nmg1rVBUEz42Bn7Oyw_Y5lV8cNb';
+const WEB3FORMS_KEY = 'f11e8a66-7ce2-4764-a466-a545f6f0caac';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let favorites = [];
+let showingFavs = false;
+let listings = [];
+
+const demoListings = [
+{
+id: 1,
+title: "Stanza Singola Luminosa con Balcone",
+municipio: "Municipio II",
+neighborhood: "San Lorenzo • 5 min da Sapienza / Metro B",
+type: "Stanza Singola",
+price: 550,
+billsIncluded: false,
+contract: "Transitorio Studenti",
+desc: "Ampia camera singola arredata con letto matrimoniale, scrivania grande e balcone silenzioso. Appartamento condiviso con 2 studenti magistrali.",
+image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80"
+},
+{
+id: 2,
+title: "Monolocale Design vicino Roma Tre",
+municipio: "Municipio VIII",
+neighborhood: "Ostiense • 2 min da Metro B Basilica S. Paolo",
+type: "Monolocale",
+price: 750,
+billsIncluded: true,
+contract: "Transitorio Lavoratori",
+desc: "Monolocale ristrutturato con angolo cottura a induzione, doccia walk-in e infissi fonoisolanti. Ideale per giovani lavoratori o dottorandi.",
+image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"
+},
+{
+id: 3,
+title: "Ampia Singola in Palazzo Signorile",
+municipio: "Municipio VII",
+neighborhood: "Appio Latino • 3 min da Metro A Furio Camillo",
+type: "Stanza Singola",
+price: 520,
+billsIncluded: false,
+contract: "Canone Concordato 3+2",
+desc: "Camera spaziosa in palazzo d'epoca con portiere. Vicinissima al Parco della Caffarella e alla Metro A (10 min da Termini).",
+image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80"
+},
+{
+id: 4,
+title: "Bilocale Moderno con Posto Auto",
+municipio: "Municipio VI",
+neighborhood: "Tor Vergata • 4 min da Policlinico / Università",
+type: "Bilocale",
+price: 680,
+billsIncluded: false,
+contract: "4+4 Cedolare Secca",
+desc: "Bilocale in comprensorio recente con posto auto coperto incluso. Perfetto per specializzandi del Policlinico o coppie di lavoratori.",
+image: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80"
+},
+{
+id: 5,
+title: "Singola Arredata vicino Metro B1",
+municipio: "Municipio III",
+neighborhood: "Conca d'Oro / Montesacro • 2 min da Metro B1",
+type: "Stanza Singola",
+price: 490,
+billsIncluded: true,
+contract: "Transitorio",
+desc: "Stanza accogliente ben collegata con Metro B1. Spese condominiali, acqua e internet inclusi nel canone.",
+image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80"
+},
+{
+id: 6,
+title: "Bilocale a due passi da Villa Pamphili",
+municipio: "Municipio XII",
+neighborhood: "Monteverde Vecchio • Tram 8 / Staz. Trastevere",
+type: "Bilocale",
+price: 920,
+billsIncluded: false,
+contract: "4+4 Cedolare Secca",
+desc: "Delizioso bilocale ristrutturato nel cuore di Monteverde Vecchio, silenzioso e luminoso. Ben collegato con Trastevere e Centro.",
+image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
+}
+];
+
+async function loadListings() {
+document.getElementById('loadingBox').classList.remove('hidden');
+try {
+const { data, error } = await db
+.from('annunci')
+.select('*')
+.eq('approvato', true)
+.order('id', { ascending: false });
+
+if (!error && data && data.length > 0) {
+listings = data.map(row => ({
+id: row.id,
+title: row.titolo,
+municipio: row.municipio,
+neighborhood: row.quartiere,
+type: row.tipologia,
+price: row.prezzo,
+billsIncluded: row.spese_incluse,
+canoneConcordato: row.richiesta_canone_concordato || false,
+
+
+contract: row.contratto || "Transitorio / Concordato",
+desc: row.descrizione || "Immobile verificato pubblicato direttamente dal proprietario senza costi di agenzia.",
+image: row.immagine_url || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80"
+}));
+} else {
+listings = [...demoListings];
+}
+} catch (err) {
+listings = [...demoListings];
+}
+document.getElementById('loadingBox').classList.add('hidden');
+filterListings();
+}
+
+function showToast(msg) {
+const t = document.getElementById('toast');
+document.getElementById('toastMsg').innerText = msg;
+t.classList.remove('translate-y-24', 'opacity-0');
+setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 3500);
+}
+
+function selectPackage(packageName) {
+closeModal('pricingModal');
+showToast("Hai scelto: " + packageName);
+openModal('publishModal');
+}
+
+function toggleFavorite(e, id) {
+e.stopPropagation();
+if (favorites.includes(id)) {
+favorites = favorites.filter(x => x !== id);
+showToast("Rimosso dai preferiti");
+} else {
+favorites.push(id);
+showToast("Salvato nei preferiti!");
+}
+document.getElementById('favCount').innerText = favorites.length;
+filterListings();
+}
+
+function toggleFavView() {
+showingFavs = !showingFavs;
+const btn = document.getElementById('favNavBtn');
+const icon = document.getElementById('favNavIcon');
+const title = document.getElementById('viewTitle');
+if (showingFavs) {
+btn.classList.add('bg-red-50', 'text-red-800');
+icon.classList.replace('fa-regular', 'fa-solid');
+title.innerText = "I tuoi annunci salvati";
+} else {
+btn.classList.remove('bg-red-50', 'text-red-800');
+icon.classList.replace('fa-solid', 'fa-regular');
+title.innerText = "Annunci disponibili a Roma";
+}
+filterListings();
+}
+
+function quickFilter(mun) {
+showingFavs = false;
+document.getElementById('viewTitle').innerText = "Annunci disponibili a Roma";
+document.getElementById('filterMunicipio').value = mun;
+filterListings();
+document.getElementById('listingsGrid').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderListings(data) {
+const grid = document.getElementById('listingsGrid');
+document.getElementById('count').innerText = data.length;
+grid.innerHTML = '';
+
+if (data.length === 0) {
+grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl p-10 text-center border border-stone-200"><h3 class="text-lg font-bold mb-2">Nessun immobile trovato</h3><button onclick="resetFilters()" class="bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-xl">Mostra tutti gli annunci</button></div>';
+return;
+}
+
+data.forEach(item => {
+const isFav = favorites.includes(item.id);
+const heart = isFav ? 'fa-solid text-red-600' : 'fa-regular text-stone-700';
+const badge = item.billsIncluded
+? '<span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-lg">Spese incluse</span>'
+: '<span class="bg-stone-100 text-stone-600 text-[11px] font-semibold px-2.5 py-1 rounded-lg">+ Spese escluse</span>';
+
+const badgeCanone = item.canoneConcordato
+? '<span class="bg-emerald-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">✓ Canone Concordato</span>'
+: '';
+
+grid.innerHTML += `
+<article onclick="openDetail(${item.id})" class="bg-white rounded-3xl border border-stone-200 overflow-hidden hover:shadow-xl transition cursor-pointer flex flex-col">
+<div class="relative h-52 overflow-hidden">
+<img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover">
+<span class="absolute top-3 left-3 bg-stone-900/85 text-white text-xs font-bold px-3 py-1 rounded-xl">${item.type}</span>
+<button onclick="toggleFavorite(event, ${item.id})" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow">
+<i class="${heart} fa-heart"></i>
+</button>
+<div class="absolute bottom-3 left-3 right-3 flex justify-between items-end">
+<span class="bg-amber-50 text-amber-950 text-xs font-extrabold px-2.5 py-1 rounded-lg shadow">${item.municipio}</span>
+<div class="bg-white px-3 py-1 rounded-xl shadow font-extrabold text-stone-900">€${item.price}<span class="text-xs font-normal text-stone-500">/mese</span></div>
+</div>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<p class="text-xs font-semibold text-red-800 mb-1">${item.neighborhood}</p>
+<h3 class="text-lg font-extrabold text-stone-900 mb-3">${item.title}</h3>
+<div class="flex flex-wrap gap-2 mb-4">${badgeCanone}${badge}<span class="bg-stone-100 text-stone-600 text-[11px] font-semibold px-2.5 py-1 rounded-lg">${item.contract}</span></div>
+<div class="mt-auto pt-3 border-t border-stone-100 flex justify-between items-center">
+<span class="text-xs font-bold text-stone-400">Vedi dettagli →</span>
+<div class="flex items-center gap-1.5">
+    <a href="https://wa.me?text=${encodeURIComponent('Guarda questa stanza su CasaRoma: ' + item.title + ' (' + item.neighborhood + ') a €' + item.price + '/mese -> https://netlify.app')}casaromaaffittitraprivati." target="_blank" onclick="event.stopPropagation()" title="Condividi su WhatsApp" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition flex items-center justify-center"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+
+  <button onclick="openContact(event, '${item.title.replace(/'/g, "\\'")}')" class="bg-stone-900 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Contatta</button>
+</div>
+</div>
+</div>
+</article>`;
+});
+}
+
+
+
+function filterListings() {
+const mun = document.getElementById('filterMunicipio').value;
+const type = document.getElementById('filterType').value;
+const maxP = document.getElementById('filterPrice').value;
+const bills = document.getElementById('filterBills').checked;
+const sort = document.getElementById('sortOrder').value;
+
+let res = listings.filter(item => {
+return (!showingFavs || favorites.includes(item.id)) &&
+(mun === 'all' || item.municipio === mun) &&
+(type === 'all' || item.type === type) &&
+(!maxP || item.price <= parseInt(maxP)) &&
+(!bills || item.billsIncluded);
+});
+
+if (sort === 'priceAsc') res.sort((a, b) => a.price - b.price);
+if (sort === 'priceDesc') res.sort((a, b) => b.price - a.price);
+if (sort === 'recent') res.sort((a, b) => b.id - a.id);
+
+renderListings(res);
+}
+
+function resetFilters() {
+showingFavs = false;
+document.getElementById('viewTitle').innerText = "Annunci disponibili a Roma";
+document.getElementById('filterMunicipio').value = 'all';
+document.getElementById('filterType').value = 'all';
+document.getElementById('filterPrice').value = '';
+document.getElementById('filterBills').checked = false;
+document.getElementById('sortOrder').value = 'recent';
+filterListings();
+}
+
+function openDetail(id) {
+const item = listings.find(x => x.id === id);
+if (!item) return;
+document.getElementById('detailImg').src = item.image;
+document.getElementById('detailMunicipio').innerText = item.municipio;
+document.getElementById('detailType').innerText = item.type;
+document.getElementById('detailContract').innerText = item.contract;
+document.getElementById('detailTitle').innerText = item.title;
+document.getElementById('detailNeighborhood').innerText = item.neighborhood;
+document.getElementById('detailPrice').innerText = '€' + item.price;
+document.getElementById('detailDesc').innerText = item.desc;
+document.getElementById('detailContactBtn').onclick = (e) => { closeModal('detailModal'); openContact(e, item.title); };
+openModal('detailModal');
+}
+
+function openModal(id) {
+document.getElementById(id).classList.remove('hidden');
+document.getElementById(id).classList.add('flex');
+}
+
+function closeModal(id) {
+document.getElementById(id).classList.add('hidden');
+document.getElementById(id).classList.remove('flex');
+}
+
+function openContact(e, title) {
+if (e) e.stopPropagation();
+document.getElementById('modalPropertyTitle').innerText = title;
+document.getElementById('hiddenPropertyInput').value = title;
+openModal('contactModal');
+}
+
+async function submitContactForm(e) {
+e.preventDefault();
+const btn = document.getElementById('contactSubmitBtn');
+btn.disabled = true;
+btn.innerText = "Invio in corso...";
+
+const form = e.target;
+const formData = new FormData(form);
+
+try {
+await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData });
+closeModal('contactModal');
+showToast("Richiesta inviata! Controlla la tua email per risposte.");
+form.reset();
+} catch (err) {
+showToast("Errore di rete, riprova tra poco.");
+} finally {
+btn.disabled = false;
+btn.innerText = "Invia Messaggio";
+}
+}
+
+async function handleSupabasePublish(e) {
+e.preventDefault();
+const btn = document.getElementById('publishSubmitBtn');
+btn.disabled = true;
+btn.innerText = "Caricamento foto e dati...";
+
+const title = document.getElementById('newTitle').value;
+const municipio = document.getElementById('newMunicipio').value;
+const neighborhood = document.getElementById('newNeighborhood').value;
+const type = document.getElementById('newType').value;
+const price = parseInt(document.getElementById('newPrice').value);
+const contactOwner = document.getElementById('newContactOwner').value;
+const desc = document.getElementById('newDesc').value;
+const billsIncluded = document.getElementById('newBills').checked;
+const canoneConcordato = document.getElementById('pub-canone-concordato').checked;
+
+const photoInput = document.getElementById('newPhoto');
+
+let uploadedImageUrl = "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80";
+
+try {
+if (photoInput.files && photoInput.files.length > 0) {
+const file = photoInput.files[0];
+const fileExt = file.name.split('.').pop();
+const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+
+const { error: uploadError } = await db.storage
+.from('foto-case')
+.upload(fileName, file);
+
+if (!uploadError) {
+const { data: publicUrlData } = db.storage
+.from('foto-case')
+.getPublicUrl(fileName);
+uploadedImageUrl = publicUrlData.publicUrl;
+}
+}
+
+const { error: dbError } = await db.from('annunci').insert([{
+titolo: title,
+municipio: municipio,
+quartiere: neighborhood,
+tipologia: type,
+prezzo: price,
+spese_incluse: billsIncluded,
+richiesta_canone_concordato: canoneConcordato,
+descrizione: desc,
+contatto_proprietario: contactOwner,
+immagine_url: uploadedImageUrl,
+approvato: false
+}]);
+
+const mailData = new FormData();
+mailData.append("access_key", WEB3FORMS_KEY);
+mailData.append("subject", "Nuovo annuncio da approvare su CasaRoma: " + title);
+mailData.append("titolo", title);
+mailData.append("municipio", municipio);
+mailData.append("quartiere", neighborhood);
+mailData.append("prezzo", price + " €/mese");
+mailData.append("contatto_proprietario", contactOwner);
+mailData.append("canone_concordato_10_percento", canoneConcordato ? "SÌ - VUOLE ESSERE CONTATTATO DA CAF/GEOMETRA" : "No");
+fetch("https://api.web3forms.com/submit", { method: "POST", body: mailData });
+
+closeModal('publishModal');
+showToast("Annuncio inviato! Sarà pubblicato dopo la verifica.");
+e.target.reset();
+} catch (err) {
+showToast("Errore durante l'invio, riprova.");
+} finally {
+btn.disabled = false;
+btn.innerText = "Invia Annuncio";
+}
+}
+
+loadListings();
+</script>
+</body>
+</html>
